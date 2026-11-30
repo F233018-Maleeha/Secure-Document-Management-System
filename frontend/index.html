@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureDocs – Sign in</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand"><div class="brand-mark">SD</div><div class="brand-name">SecureDocs</div></div>
+      <p class="muted small">Secure Document Management System – encrypted storage, controlled sharing, tamper-evident audit.</p>
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="tabLogin" type="button">Sign in</button>
+        <button class="tab" id="tabRegister" type="button">Create account</button>
+      </div>
+
+      <form id="loginForm" autocomplete="on">
+        <label for="loginUser">Username</label>
+        <input id="loginUser" name="username" autocomplete="username" required maxlength="64">
+        <label for="loginPass">Password</label>
+        <input id="loginPass" name="password" type="password" autocomplete="current-password" required maxlength="128">
+        <button class="btn primary full" type="submit">Sign in</button>
+      </form>
+
+      <form id="registerForm" hidden autocomplete="off">
+        <label for="regUser">Username</label>
+        <input id="regUser" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.\-]{3,32}">
+        <label for="regEmail">E-mail</label>
+        <input id="regEmail" type="email" required maxlength="254">
+        <label for="regPass">Password</label>
+        <input id="regPass" type="password" autocomplete="new-password" required minlength="10" maxlength="128">
+        <div class="hint">At least 10 characters with upper-case, lower-case, digit and symbol. Must not contain your username.</div>
+        <label for="regPass2">Repeat password</label>
+        <input id="regPass2" type="password" autocomplete="new-password" required>
+        <button class="btn primary full" type="submit">Create account</button>
+      </form>
+
+      <div id="authMsg" class="msg" hidden></div>
+    </div>
+  </div>
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/login.js"></script>
+</body>
+</html>

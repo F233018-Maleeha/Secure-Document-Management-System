@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureDocs</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">SD</div><div class="brand-name">SecureDocs</div></div>
+    <nav class="nav" id="nav">
+      <button data-page="docs" class="active" type="button">My documents</button>
+      <button data-page="shared" type="button">Shared with me</button>
+      <button data-page="activity" type="button">My activity</button>
+      <button data-page="account" type="button">Account</button>
+      <button data-page="admin" id="navAdmin" type="button" hidden>Administration</button>
+    </nav>
+    <div class="who"><span id="whoName"></span><span id="whoRole"></span>
+      <button class="btn small" id="logoutBtn" type="button">Sign out</button></div>
+  </header>
+
+  <main>
+    <div id="pwBanner" class="msg warn" hidden>Your password was reset by an administrator. Choose a new password to continue.</div>
+
+    <!-- My documents -->
+    <section id="page-docs">
+      <div class="page-head"><h1>My documents</h1>
+        <form id="uploadForm" class="row">
+          <input type="file" id="uploadFile" required accept=".pdf,.txt,.md,.csv,.png,.jpg,.jpeg,.docx,.xlsx">
+          <button class="btn primary" type="submit">Encrypt &amp; upload</button>
+        </form>
+      </div>
+      <p class="hint">Files are encrypted with AES-256-GCM using a unique key per document before they are stored. Allowed: PDF, TXT, MD, CSV, PNG, JPG, DOCX, XLSX (max 20 MB).</p>
+      <div class="panel table-wrap"><table>
+        <thead><tr><th>Name</th><th>Size</th><th>Version</th><th>Shared with</th><th>Updated</th><th></th></tr></thead>
+        <tbody id="docsBody"></tbody></table></div>
+    </section>
+
+    <!-- Shared with me -->
+    <section id="page-shared" hidden>
+      <div class="page-head"><h1>Shared with me</h1></div>
+      <div class="panel table-wrap"><table>
+        <thead><tr><th>Name</th><th>Owner</th><th>My role</th><th>Access expires</th><th>Updated</th><th></th></tr></thead>
+        <tbody id="sharedBody"></tbody></table></div>
+    </section>
+
+    <!-- My activity -->
+    <section id="page-activity" hidden>
+      <div class="page-head"><h1>My activity</h1><span class="muted small">Security-relevant actions performed with your account</span></div>
+      <div class="panel table-wrap"><table>
+        <thead><tr><th>#</th><th>Time</th><th>Action</th><th>Outcome</th><th>Target</th><th>IP</th></tr></thead>
+        <tbody id="activityBody"></tbody></table></div>
+    </section>
+
+    <!-- Account -->
+    <section id="page-account" hidden>
+      <div class="page-head"><h1>Account</h1></div>
+      <div class="grid2">
+        <div class="panel">
+          <h2>Change password</h2>
+          <form id="pwForm">
+            <label for="pwCur">Current password</label><input id="pwCur" type="password" autocomplete="current-password" required>
+            <label for="pwNew">New password</label><input id="pwNew" type="password" autocomplete="new-password" required minlength="10">
+            <label for="pwNew2">Repeat new password</label><input id="pwNew2" type="password" autocomplete="new-password" required>
+            <button class="btn primary full" type="submit">Change password</button>
+          </form>
+          <p class="hint">Changing your password signs out every other session.</p>
+          <div id="pwMsg" class="msg" hidden></div>
+        </div>
+        <div class="panel">
+          <h2>Sessions</h2>
+          <p class="muted">If you think your account was used by someone else, sign out everywhere and change your password.</p>
+          <button class="btn danger" id="logoutAllBtn" type="button">Sign out of all sessions</button>
+          <dl class="kv" id="accountInfo"></dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Administration -->
+    <section id="page-admin" hidden>
+      <div class="page-head"><h1>Administration</h1>
+        <span class="muted small">Administrators manage accounts and investigate activity. They cannot open users' documents.</span></div>
+      <div class="stats" id="adminStats"></div>
+      <div class="tabs">
+        <button class="tab active" data-atab="users" type="button">Users</button>
+        <button class="tab" data-atab="audit" type="button">Audit log</button>
+        <button class="tab" data-atab="alerts" type="button">Security alerts</button>
+        <button class="tab" data-atab="integrity" type="button">Integrity</button>
+      </div>
+
+      <div id="atab-users" class="panel table-wrap"><table>
+        <thead><tr><th>ID</th><th>User</th><th>E-mail</th><th>Role</th><th>Status</th><th class="num">Docs</th><th></th></tr></thead>
+        <tbody id="usersBody"></tbody></table>
+        <div id="resetMsg" class="msg" hidden></div>
+      </div>
+
+      <div id="atab-audit" hidden>
+        <div class="panel">
+          <form id="auditFilter" class="row">
+            <div><label for="fActor">Actor</label><input id="fActor" placeholder="username"></div>
+            <div><label for="fAction">Action prefix</label><input id="fAction" placeholder="e.g. access.denied, doc., auth."></div>
+            <div><label for="fOutcome">Outcome</label><select id="fOutcome"><option value="">any</option><option>success</option><option>denied</option><option>failure</option></select></div>
+            <div><label for="fTarget">Target ID</label><input id="fTarget" placeholder="document id"></div>
+            <button class="btn" type="submit">Filter</button>
+            <button class="btn primary" type="button" id="verifyChainBtn">Verify log integrity</button>
+          </form>
+          <div id="chainResult" class="msg" hidden></div>
+        </div>
+        <div class="panel table-wrap"><p class="muted small" id="auditCount"></p><table>
+          <thead><tr><th>#</th><th>Time</th><th>Actor</th><th>Action</th><th>Outcome</th><th>Target</th><th>Details</th><th>IP</th></tr></thead>
+          <tbody id="auditBody"></tbody></table></div>
+      </div>
+
+      <div id="atab-alerts" class="panel table-wrap" hidden>
+        <p class="muted small">Rule-based detection over the last 24 hours: brute force, ID probing, use of revoked permissions, integrity failures, mass downloads.</p>
+        <table><thead><tr><th>Severity</th><th>Rule</th><th>Subject</th><th class="num">Count</th><th>Last seen</th><th>Description</th></tr></thead>
+          <tbody id="alertsBody"></tbody></table></div>
+
+      <div id="atab-integrity" class="panel" hidden>
+        <p>Re-verify every stored document (metadata HMAC, key unwrap, AES-GCM tag, SHA-256). Only pass/fail is shown – never names or contents.</p>
+        <button class="btn primary" id="scanBtn" type="button">Run integrity scan</button>
+        <div id="scanMsg" class="msg" hidden></div>
+        <div class="table-wrap"><table><thead><tr><th>Document ID</th><th>Owner</th><th>Version</th><th>Status</th><th>Failed check</th></tr></thead>
+          <tbody id="scanBody"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Document detail modal -->
+  <div class="modal" id="docModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="docTitle">
+      <div class="modal-head"><div><h2 id="docTitle"></h2><div id="docRole"></div></div>
+        <button class="btn small" id="docClose" type="button">Close</button></div>
+      <dl class="kv" id="docMeta"></dl>
+      <div class="actions" id="docActions"></div>
+      <div id="docVerify" class="section" hidden></div>
+      <div id="docUpdate" class="section" hidden>
+        <h3>Upload a new version</h3>
+        <form id="versionForm" class="row"><input type="file" id="versionFile" required>
+          <button class="btn" type="submit">Upload new version</button></form>
+        <p class="hint">A new random key is generated for every version.</p>
+      </div>
+      <div id="docShare" class="section" hidden>
+        <h3>Sharing</h3>
+        <form id="shareForm" class="row">
+          <div><label for="shareUser">Username</label><input id="shareUser" required placeholder="exact username"></div>
+          <div><label for="sharePerm">Permission</label><select id="sharePerm"><option value="viewer">viewer (read)</option><option value="editor">editor (read + new versions)</option></select></div>
+          <div><label for="shareExp">Expires (optional)</label><input id="shareExp" type="datetime-local"></div>
+          <button class="btn primary" type="submit">Share</button>
+        </form>
+        <div id="shareMsg" class="msg" hidden></div>
+        <div class="table-wrap"><table><thead><tr><th>User</th><th>Permission</th><th>Status</th><th>Expires</th><th></th></tr></thead>
+          <tbody id="grantsBody"></tbody></table></div>
+      </div>
+      <div id="docHistory" class="section" hidden>
+        <h3>Access history</h3>
+        <div class="table-wrap"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Outcome</th><th>Details</th></tr></thead>
+          <tbody id="historyBody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
